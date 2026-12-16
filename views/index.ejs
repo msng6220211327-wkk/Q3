@@ -1,0 +1,40 @@
+<%# 質問の一覧または検索結果と件数を表示する %>
+<%- include('header', { page: '質問一覧' }) %>
+<% if (keyword || category || state || popular) { %>
+  <h1>検索結果 <small>全 <%= ask.length %> 件の質問</small></h1>
+<% } else { %>
+  <h1>質問一覧 <small>全 <%= ask.length %> 件の質問</small></h1>
+<% } %>
+<%# 検索条件と並べ方を選ぶフォーム %>
+<form class="search" action="/search" method="post">
+  <input aria-label="キーワード" name="keyword" placeholder="タイトル・質問内容から検索" value="<%= keyword %>">
+  <select name="category" aria-label="カテゴリ">
+    <option value="">すべてのカテゴリ</option>
+    <% categories.forEach(function (c) { %>
+      <option <% if (category === c) { %>selected<% } %>><%= c %></option>
+    <% }); %>
+  </select>
+  <select name="state" aria-label="解決状態">
+    <option value="">すべての状態</option>
+    <option value="open" <% if (state === 'open') { %>selected<% } %>>未解決</option>
+    <option value="closed" <% if (state === 'closed') { %>selected<% } %>>解決済み</option>
+  </select>
+  <select name="order" aria-label="並べ替え">
+    <option value="new">新しい順</option>
+    <option value="popular" <% if (popular) { %>selected<% } %>>回答の多い順</option>
+  </select>
+  <button type="submit">検索</button>
+</form>
+<% if (keyword || category || state || popular) { %><a href="/">検索条件をクリアして全件表示</a><% } %>
+<%# 質問が0件の場合のメッセージ %>
+<% if (ask.length === 0) { %>
+  <% if (keyword || category || state || popular) { %>
+    <p>条件に一致する質問はありません。</p>
+  <% } else { %>
+    <p>まだ質問がありません。</p>
+  <% } %>
+<% } %>
+<%- include("posts", { ask: ask }) %>
+</main>
+</body>
+</html>

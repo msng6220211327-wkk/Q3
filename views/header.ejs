@@ -1,0 +1,23 @@
+<%# 各ページで共通のタイトルやCSSを設定する %>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= page %> | 授業質問・解決Q&A</title>
+<link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<%# ログイン状態に合わせてメニューを切り替える %>
+<body>
+<header><nav>
+  <a href="/">授業質問・解決 Q&A</a>
+  <% if (locals.user) { %>
+    <span><%= user.username %> さん</span>
+    <a href="/notifications">通知（未読 <%= unread %>）</a>
+    <a class="btn" href="/create">＋ 質問する</a>
+    <form action="/logout" method="post"><button type="submit">ログアウト</button></form>
+  <% } else { %>
+    <a href="/login">ログイン</a><a class="btn" href="/register">新規登録</a>
+  <% } %>
+</nav></header>
+<main>

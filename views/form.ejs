@@ -1,0 +1,16 @@
+<%# 新しい質問を送るフォーム %>
+<form action="/create" method="post">
+  <label>投稿者名<input type="text" name="name" value="<%= user.username %>" required></label>
+  <label>質問タイトル<input type="text" name="title" required></label>
+  <label>質問内容<textarea name="sentence" rows="5" required></textarea></label>
+  <label>カテゴリ
+    <select name="category" required>
+      <option value="">選択してください</option>
+      <% categories.forEach(function (category) { %>
+        <option><%= category %></option>
+      <% }); %>
+    </select>
+  </label>
+  <button type="submit">質問を投稿する</button>
+  <a href="/">キャンセル</a>
+</form>

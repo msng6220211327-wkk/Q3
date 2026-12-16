@@ -1,0 +1,28 @@
+<%- include("header", { page: "質問を編集する" }) %>
+<h1>質問を編集する</h1>
+<section>
+  <%# 編集する質問のIDと変更後の内容を送る %>
+  <form action="/update" method="post">
+    <input type="hidden" name="id" value="<%= ask.id %>">
+    <p>投稿者　<%= ask.name %></p>
+    <label>質問タイトル<input type="text" name="title" value="<%= ask.title %>" required></label>
+    <label>質問内容<textarea name="sentence" rows="5" required><%= ask.sentence %></textarea></label>
+    <label>カテゴリ
+      <select name="category" required>
+        <option value="">選択してください</option>
+        <% categories.forEach(function (category) { %>
+          <% if (ask.category === category) { %>
+            <option selected><%= category %></option>
+          <% } else { %>
+            <option><%= category %></option>
+          <% } %>
+        <% }); %>
+      </select>
+    </label>
+    <button type="submit">変更を保存</button>
+    <a href="/detail/<%= ask.id %>">キャンセル</a>
+  </form>
+</section>
+</main>
+</body>
+</html>

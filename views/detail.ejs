@@ -1,0 +1,71 @@
+<%- include('header', { page: ask.title }) %>
+<a href="/">← 質問一覧</a>
+<%# 選んだ質問の内容を表示する %>
+<article>
+  <small><b><% if (ask.resolved) { %>解決済み<% } else { %>未解決<% } %></b> <b><%= ask.category %></b>　<%= ask.name %>　<%= formatDate(ask.createdAt) %></small>
+  <h1><%= ask.title %></h1>
+  <p class="body"><%= ask.sentence %></p>
+  <%# 質問者だけが解決状態の変更、編集、削除をできるようにする %>
+  <% if (user && user.id === ask.ownerId) { %>
+  <form action="/status" method="post">
+    <input type="hidden" name="id" value="<%= ask.id %>">
+    <% if (ask.resolved) { %>
+      <button name="resolved" value="false">未解決に戻す</button>
+    <% } else { %>
+      <button name="resolved" value="true">解決済みにする</button>
+    <% } %>
+  </form>
+  <form action="/delete" method="post" onsubmit="return confirm('この質問とすべての回答を削除しますか？')">
+    <input type="hidden" name="id" value="<%= ask.id %>">
+    <a href="/update?id=<%= ask.id %>">質問を編集</a>
+    <button class="danger">質問を削除</button>
+  </form>
+<% } %>
+</article>
+<%# この質問への回答を順番に表示する %>
+<h2 id="answers">回答 <%= ask.answers.length %> 件</h2>
+<% if (!ask.answers.length) { %><p>まだ回答はありません。</p><% } %>
+<% ask.answers.forEach(function (answer) { %>
+  <article id="answer-<%= answer.id %>">
+    <% if (ask.best?.answerId === answer.id) { %><strong>★ ベストアンサー</strong><% } %>
+    <small><%= answer.name %>　<%= formatDate(answer.createdAt) %></small>
+    <p class="body"><%= answer.sentence %></p>
+    <%# ログイン中はいいねを付けたり取り消したりできる %>
+    <% if (user) { %>
+    <form action="/like" method="post">
+      <input type="hidden" name="id" value="<%= answer.id %>">
+      <% if (answer.likes.length > 0) { %>
+        <button name="action" value="remove">いいねを取り消す（<%= answer._count.likes %>）</button>
+      <% } else { %>
+        <button name="action" value="add">いいね（<%= answer._count.likes %>）</button>
+      <% } %>
+    </form>
+    <%# 質問者にベストアンサーの選択ボタンを表示する %>
+    <% if (user.id === ask.ownerId && ask.best?.answerId !== answer.id) { %>
+      <form action="/best" method="post"><button name="id" value="<%= answer.id %>">ベストアンサーに選ぶ</button></form>
+    <% } %>
+    <% } else { %><small>いいね（<%= answer._count.likes %>）</small><% } %>
+    <%# 自分の回答だけに削除ボタンを表示する %>
+    <% if (user && user.id === answer.ownerId) { %>
+    <form action="/answer/delete" method="post" onsubmit="return confirm('この回答を削除しますか？')">
+      <input type="hidden" name="id" value="<%= answer.id %>">
+      <button class="danger">回答を削除</button>
+    </form>
+    <% } %>
+  </article>
+<% }); %>
+<%# 回答フォームかログインへのリンクを表示する %>
+<section>
+  <% if (user) { %>
+  <h2>回答する</h2>
+  <form action="/answer" method="post">
+    <input type="hidden" name="askId" value="<%= ask.id %>">
+    <label>回答者名<input name="name" value="<%= user.username %>" required></label>
+    <label>回答内容<textarea name="sentence" rows="4" required></textarea></label>
+    <button type="submit">回答を投稿する</button>
+  </form>
+  <% } else { %><a href="/login">ログインして回答する</a><% } %>
+</section>
+</main>
+</body>
+</html>

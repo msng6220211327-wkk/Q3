@@ -1,0 +1,17 @@
+<%# 自分の質問に届いた回答の通知を表示する %>
+<%- include('header', { page: '通知' }) %>
+<h1>回答の通知</h1>
+<% if (!answers.length) { %><p>まだ通知はありません。</p><% } %>
+<% answers.forEach(function (a) { %>
+<article>
+  <small><b><% if (a.readAt) { %>既読<% } else { %>未読<% } %></b>　<%= formatDate(a.createdAt) %></small>
+  <p><%= a.name %> さんが「<a href="/detail/<%= a.askId %>#answer-<%= a.id %>"><%= a.question.title %></a>」に回答しました。</p>
+  <%# 未読の通知だけに既読ボタンを表示する %>
+  <% if (!a.readAt) { %>
+    <form method="post" action="/notifications/read"><button name="id" value="<%= a.id %>">既読にする</button></form>
+  <% } %>
+</article>
+<% }); %>
+</main>
+</body>
+</html>

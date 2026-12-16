@@ -1,0 +1,15 @@
+# Renderで公開するWebアプリの設定
+services:
+  - type: web
+    name: q3-questions
+    runtime: node
+    # 必要な道具を入れてデータベースの設計を反映する
+    buildCommand: npm ci --include=dev && npx prisma generate && npx prisma db push --skip-generate
+    # アプリを起動する
+    startCommand: npm start
+    # 公開時の動作モードとデータベースの接続先を設定する
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false

@@ -1,0 +1,9 @@
+<%# 質問を1件ずつ表示する %>
+<% ask.forEach(function (item) { %>
+  <article>
+    <small><b><% if (item.resolved) { %>解決済み<% } else { %>未解決<% } %></b> <b><%= item.category %></b>　<%= item.name %>　<%= formatDate(item.createdAt) %></small>
+    <h2><a href="/detail/<%= item.id %>"><%= item.title %></a></h2>
+    <p class="body"><%= item.sentence %></p>
+    <a href="/detail/<%= item.id %>">詳細を見る →</a>　回答 <%= item._count.answers %> 件
+  </article>
+<% }); %>

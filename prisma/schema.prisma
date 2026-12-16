@@ -1,0 +1,87 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+// JavaScriptからデータベースを操作するためのコードを作る
+generator client {
+  provider = "prisma-client-js"
+}
+
+// PostgreSQLの接続先を指定する
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 質問の内容、投稿者、解決状態などを保存する
+model ask {
+  resolved Boolean @default(false)
+  ownerId  Int?
+  owner    User?   @relation(fields: [ownerId], references: [id])
+  best     Best?
+
+  answers   Answer[]
+  id        Int      @id @default(autoincrement())
+  title     String
+  sentence  String   @default("無題")
+  name      String
+  category  String
+  createdAt DateTime @default(now())
+}
+
+// 質問に対する回答と通知の既読日時を保存する
+model Answer {
+  ownerId Int?
+  owner   User?     @relation(fields: [ownerId], references: [id])
+  likes   Vote[]
+  chosen  Best?
+  readAt  DateTime?
+
+  id        Int      @id @default(autoincrement())
+  name      String
+  sentence  String
+  createdAt DateTime @default(now())
+  askId     Int
+  question  ask      @relation(fields: [askId], references: [id], onDelete: Cascade)
+
+  @@index([askId])
+}
+
+// ユーザー名とハッシュ化したパスワードを保存する
+model User {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  passwordHash String
+  sessions     Session[]
+  questions    ask[]
+  answers      Answer[]
+  votes        Vote[]
+}
+
+// ログイン状態と有効期限を保存する
+model Session {
+  digest  String   @id
+  userId  Int
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expires DateTime
+}
+
+// 誰がどの回答にいいねしたかを保存する
+model Vote {
+  userId   Int
+  answerId Int
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answer   Answer @relation(fields: [answerId], references: [id], onDelete: Cascade)
+
+  @@id([userId, answerId])
+}
+
+// 質問ごとにベストアンサーを1つ記録する
+model Best {
+  askId    Int    @id
+  answerId Int    @unique
+  question ask    @relation(fields: [askId], references: [id], onDelete: Cascade)
+  answer   Answer @relation(fields: [answerId], references: [id], onDelete: Cascade)
+}

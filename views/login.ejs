@@ -1,0 +1,28 @@
+<%# ログインと新規登録で見出しと送信先を切り替える %>
+<%
+  let label = "ログイン";
+  let action = "/login";
+  let autocomplete = "current-password";
+  if (register) {
+    label = "新規登録";
+    action = "/register";
+    autocomplete = "new-password";
+  }
+%>
+<%- include('header', { page: label }) %>
+<section>
+<h1><%= label %></h1>
+<%# ユーザー名とパスワードを送るフォーム %>
+<form method="post" action="<%= action %>">
+  <label>ユーザー名<input name="username" autocomplete="username" maxlength="40" required></label>
+  <label>パスワード（8〜128文字）<input name="password" autocomplete="<%= autocomplete %>" type="password" minlength="8" maxlength="128" required></label>
+  <button type="submit"><%= label %></button>
+  <% if (register) { %>
+    <a href="/login">ログインへ</a>
+  <% } else { %>
+    <a href="/register">新規登録へ</a>
+  <% } %>
+</form>
+</section></main>
+</body>
+</html>
