@@ -3,6 +3,7 @@ services:
   - type: web
     name: q3-questions
     runtime: node
+    plan: free
     # 必要な道具を入れてデータベースの設計を反映する
     buildCommand: npm ci --include=dev && npx prisma generate && npx prisma db push --skip-generate
     # アプリを起動する
@@ -12,4 +13,9 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: q3-database
+          property: connectionString
+databases:
+  - name: q3-database
+    plan: free
